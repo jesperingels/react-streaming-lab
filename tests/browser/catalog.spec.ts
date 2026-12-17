@@ -1,0 +1,56 @@
+import { test, expect } from '@playwright/test';
+for (const route of ['/use-effect','/streaming']) {
+  test(`${route}: loading, success, interactions and full reload`, async function ({page,request}) {
+    await request.get('http://127.0.0.1:3199/control?mode=success');
+    const errors: string[]=[]; page.on('pageerror',(error) => errors.push(error.message));
+    await page.goto(`${route}?delay=1500`,{waitUntil:'commit'});
+    await expect(page.getByRole('status').filter({hasText:'Loading catalog'})).toBeVisible();
+    await expect(page.getByRole('rowheader',{name:'Mock amber lamp',exact:true})).toBeVisible();
+    await page.getByLabel('Search products').fill('AMBER');
+    await expect(page.getByRole('rowheader')).toHaveCount(1);
+    await page.getByLabel('Search products').fill('');
+    await page.getByLabel('Category',{exact:true}).selectOption('Home');
+    await expect(page.getByRole('rowheader')).toHaveText(['Mock blue cup']);
+    await page.getByLabel('Category',{exact:true}).selectOption('');
+    await page.getByRole('button',{name:'Price'}).click();
+    await expect(page.getByRole('rowheader')).toHaveText(['Mock blue cup','Mock amber lamp','Mock cedar tray']);
+    await page.getByRole('button',{name:'Price'}).click();
+    await expect(page.getByRole('rowheader')).toHaveText(['Mock cedar tray','Mock amber lamp','Mock blue cup']);
+    await page.getByLabel('Search products').fill('nothing');
+    await expect(page.getByRole('status').filter({hasText:'No products match'})).toBeVisible();
+    await page.getByRole('link',{name:'Reload this demo'}).click();
+    await expect(page.getByRole('rowheader')).toHaveCount(3);
+    await expect(page.getByLabel('Search products')).toHaveValue('');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+  });
+  test(`${route}: upstream error without fixture fallback`, async function ({page,request}) {
+    await request.get('http://127.0.0.1:3199/control?mode=error');
+    await page.goto(`${route}?delay=0`);
+    await expect(page.getByRole('alert').filter({hasText:'We couldn’t load the catalog'})).toContainText('We couldn’t load the catalog');
+    await expect(page.getByRole('rowheader')).toHaveCount(0);
+    await request.get('http://127.0.0.1:3199/control?mode=success');
+  });
+}
+test('useEffect does not fetch until JavaScript runs', async function ({browser,request}) {
+  await request.get('http://127.0.0.1:3199/control?mode=success');
+  const context = await browser.newContext({javaScriptEnabled:false});
+  const page = await context.newPage();
+  await page.goto('/use-effect?delay=0');
+  await expect(page.getByText('Loading catalog… The shell is ready; the data is on its way.')).toBeVisible();
+  expect(await (await request.get('http://127.0.0.1:3199/count')).text()).toBe('0');
+  await context.close();
+});
+test('settings, full strategy navigation and fixture pagination', async function ({page}) {
+  await page.goto('/?delay=9999&source=fixture');
+  await expect(page.getByLabel('API delay (0–5000 ms)')).toHaveValue('5000');
+  await page.getByLabel('API delay (0–5000 ms)').fill('0');
+  await page.getByRole('button',{name:'Apply settings'}).click();
+  await page.getByRole('link',{name:/Open streaming demo/}).click();
+  await expect(page.getByRole('rowheader')).toHaveCount(8);
+  await page.getByRole('button',{name:'Next',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Page 2 of 3'})).toBeVisible();
+  await page.getByRole('link',{name:'useEffect Client fetch'}).click();
+  await expect(page).toHaveURL(/use-effect\?delay=0&source=fixture/);
+  await expect(page.getByRole('rowheader')).toHaveCount(8);
+});
