@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build"
+  publish = ".next"
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+# Netlify automatically installs its current OpenNext adapter.
+# No static export: both demo routes require the Node server runtime.
