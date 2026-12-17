@@ -1,10 +1,25 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { selectProducts, type LoadResult, type SortKey } from "../lib/catalog";
 import styles from "../app/lab.module.css";
 const columns: { key: SortKey; label: string }[] = [{key:"title",label:"Product"},{key:"category",label:"Category"},{key:"price",label:"Price"},{key:"stock",label:"Stock"}];
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 export function Catalog({ result }: { result?: LoadResult }) {
+  useEffect(function logCatalogReady() {
+    // One initial measurement per document, including Strict Mode effect replays.
+    if (!result?.ok || performance.getEntriesByName("navigation-to-catalog-ready", "measure").length) return;
+    const detail = { strategy: window.location.pathname.slice(1), productCount: result.products.length };
+    performance.mark("catalog-ready");
+    const measure = performance.measure("navigation-to-catalog-ready", {
+      start: 0,
+      end: "catalog-ready",
+      detail,
+    });
+    console.info("[React Streaming Lab] catalog ready", {
+      ...detail,
+      durationMs: Math.round(measure.duration * 10) / 10,
+    });
+  }, [result]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<SortKey>("title");
