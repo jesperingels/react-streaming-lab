@@ -67,11 +67,11 @@ See `VERIFICATION.md` for checks and observations from this delivery.
 
 ## Hosting
 
-Netlify project: `react-streaming-lab`, personal team `jesperingels`. Production must use `npm run build`, `.next`, Node 22 and Netlify's automatically maintained OpenNext adapter; no dev server or static export. [Official support](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) includes App Router, React Server Components and response streaming. Platform support is not proof of unbuffered delivery, so run the deployed streaming probe too.
+Netlify project: `react-streaming-lab`, personal team `jesperingels`. Production must use `npm run build`, `.next`, Node 22 and Netlify's automatically maintained OpenNext adapter (explicitly enabled in `netlify.toml` for upload and CLI builds); no dev server or static export. [Official support](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/) includes App Router, React Server Components and response streaming. Platform support is not proof of unbuffered delivery, so run the deployed streaming probe too.
 
 The [current Free plan](https://www.netlify.com/pricing/) has a 300-credit monthly limit; usage and limits may change. The connected personal account reported Free (an older account may retain legacy limits). No paid plan, paid add-on, custom domain or automatic top-up is required or authorized. Check the actual account's allowance before public promotion. Only this newly created site is changed.
 
-Git-connected deployment should track the new repository's `main` branch. Native anchors require no redirects. Set `NEXT_PUBLIC_SOURCE_URL` to the public repository URL if changing the source link; it is a public value, never a secret.
+Git-connected deployment tracks this new repository's `main` branch through a read-only deploy key and GitHub push webhook. Native anchors require no redirects. Set `NEXT_PUBLIC_SOURCE_URL` to the public repository URL if changing the source link; it is a public value, never a secret.
 
 ## Blog usage and limitations
 

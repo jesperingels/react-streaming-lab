@@ -6,3 +6,7 @@
   NEXT_TELEMETRY_DISABLED = "1"
 # Netlify automatically installs its current OpenNext adapter.
 # No static export: both demo routes require the Node server runtime.
+
+# Explicitly activate OpenNext for CLI/upload builds as well as Git builds.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

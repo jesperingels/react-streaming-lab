@@ -21,7 +21,22 @@ These are single-run transport observations that demonstrate incremental deliver
 
 ## Public deployment
 
-Netlify project was created on the connected personal Free account with public access controls (no password/SSO). Production deployment and its streaming checks are being finalized; this section will be updated only with observed results.
+Public demo: https://react-streaming-lab.netlify.app
+
+Public source: https://github.com/jesperingels/react-streaming-lab
+
+Netlify project was created on the connected personal Free account with public access controls (no password/SSO). OpenNext runtime 5.16.12 generated a real server handler. No static export is used. Git linkage was verified for `jesperingels/react-streaming-lab`, branch `main`, with a read-only deploy key and push webhook. No paid plan or add-on was enabled.
+
+Two full-document production probes from this macOS machine over its ordinary internet connection, no throttling, identity encoding and a browser-like user agent:
+
+| Data source, delay | Fallback HTML | Product row HTML | End | Chunks |
+| --- | ---: | ---: | ---: | ---: |
+| Original fixtures, 1500 ms | 588 ms | 1968 ms | 1970 ms | 6 |
+| DummyJSON, 1500 ms | 483 ms | 2143 ms | 2148 ms | 3 |
+
+Each probe used one response and one client monotonic clock. The shell arrived before the delayed row markup; response buffering until dataset completion was absent. The document Cache-Control was `private,no-cache,no-store,max-age=0,must-revalidate`. Netlify reported function region `cmh` (US East/Ohio). These are single-run streaming observations, not comparative performance measurements, medians, LCP or guarantees about every network/proxy/browser. No cold-start state was controlled.
+
+Public browser inspection confirmed both routes successfully displaying DummyJSON products, the effect skeleton before its API response, full strategy navigation preserving delay/source, mobile search, and the introduction's source/documentation links. Desktop and 390px mobile views were checked. Netlify injects its platform badge on both routes; that extra platform markup is part of the hosted environment and should be recorded in future browser benchmarks.
 
 ## Limits
 
