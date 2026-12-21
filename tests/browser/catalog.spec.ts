@@ -12,6 +12,8 @@ for (const route of ['/use-effect','/streaming']) {
     await page.goto(`${route}?delay=1500`,{waitUntil:'commit'});
     await expect(page.getByRole('status').filter({hasText:'Loading catalog'})).toBeVisible();
     expect(metrics).toHaveLength(0);
+    const timing = page.getByRole('status', {name:'Time to catalog ready'});
+    await expect(timing).toHaveText('Measuring…');
     await expect(page.getByRole('rowheader',{name:'Mock amber lamp',exact:true})).toBeVisible();
     await expect.poll(() => metrics.length).toBe(1);
     expect(metrics[0]).toEqual({ strategy: route.slice(1), productCount: 3, durationMs: expect.any(Number) });
@@ -24,6 +26,8 @@ for (const route of ['/use-effect','/streaming']) {
     expect(measure.duration).toBeGreaterThanOrEqual(1500);
     expect(measure.detail).toEqual({strategy:route.slice(1),productCount:3});
     expect(measure.markCount).toBe(1);
+    const timingText = `${measure.duration.toFixed(1)} ms`;
+    await expect(timing).toHaveText(timingText);
     await page.getByLabel('Search products').fill('AMBER');
     await expect(page.getByRole('rowheader')).toHaveCount(1);
     await page.getByLabel('Search products').fill('');
@@ -37,10 +41,13 @@ for (const route of ['/use-effect','/streaming']) {
     await page.getByLabel('Search products').fill('nothing');
     await expect(page.getByRole('status').filter({hasText:'No products match'})).toBeVisible();
     expect(metrics).toHaveLength(1);
+    await expect(timing).toHaveText(timingText);
     expect(await page.evaluate(() => performance.getEntriesByName('navigation-to-catalog-ready', 'measure').length)).toBe(1);
     await page.getByRole('link',{name:'Reload this demo'}).click();
     await expect(page.getByRole('rowheader')).toHaveCount(3);
     await expect.poll(() => metrics.length).toBe(2);
+    const reloadedDuration = await page.evaluate(() => performance.getEntriesByName('navigation-to-catalog-ready', 'measure')[0].duration);
+    await expect(timing).toHaveText(`${reloadedDuration.toFixed(1)} ms`);
     expect(await page.evaluate(() => performance.getEntriesByName('navigation-to-catalog-ready', 'measure').length)).toBe(1);
     await expect(page.getByLabel('Search products')).toHaveValue('');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -51,6 +58,7 @@ for (const route of ['/use-effect','/streaming']) {
     await page.goto(`${route}?delay=0`);
     await expect(page.getByRole('alert').filter({hasText:'We couldn’t load the catalog'})).toContainText('We couldn’t load the catalog');
     await expect(page.getByRole('rowheader')).toHaveCount(0);
+    await expect(page.getByRole('status', {name:'Time to catalog ready'})).toHaveText('Unavailable');
     expect(await page.evaluate(() => performance.getEntriesByName('navigation-to-catalog-ready', 'measure').length)).toBe(0);
     await request.get('http://127.0.0.1:3199/control?mode=success');
   });

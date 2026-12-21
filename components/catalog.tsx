@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { CatalogTiming } from "./catalog-timing";
 import { selectProducts, type LoadResult, type SortKey } from "../lib/catalog";
 import styles from "../app/lab.module.css";
 const columns: { key: SortKey; label: string }[] = [{key:"title",label:"Product"},{key:"category",label:"Category"},{key:"price",label:"Price"},{key:"stock",label:"Stock"}];
@@ -36,6 +37,7 @@ export function Catalog({ result }: { result?: LoadResult }) {
   }
   return <section className={styles.catalog} aria-labelledby="catalog-heading" aria-busy={loading}>
     <div className={styles.catalogTitle}><div><span className={styles.eyebrow}>THE SHARED INTERFACE</span><h2 id="catalog-heading">Product catalog</h2></div><span className={styles.count}>{loading ? "Waiting for data" : result.ok ? `${products.length} products` : "Request failed"}</span></div>
+    <CatalogTiming failed={result?.ok === false}/>
     <div className={styles.toolbar}><div className={styles.searchField}><label htmlFor="search">Search products</label><input id="search" type="search" placeholder="Find something good…" value={search} disabled={loading || !result?.ok} onChange={(e) => { setSearch(e.target.value); setPage(1); }}/></div><div><label htmlFor="category">Category</label><select id="category" value={category} disabled={loading || !result?.ok} onChange={(e) => { setCategory(e.target.value); setPage(1); }}><option value="">All categories</option>{[...new Set(products.map((p) => p.category))].sort().map((c) => <option key={c}>{c}</option>)}</select></div></div>
     {result && !result.ok ? <div role="alert" className={styles.error}><h3>We couldn’t load the catalog</h3><p>{result.error}</p><p>No data source was substituted. Use “Reload this demo” to retry.</p></div> : <>
     {loading && <p role="status" className={styles.loadingStatus}>Loading catalog… The shell is ready; the data is on its way.</p>}

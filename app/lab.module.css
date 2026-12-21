@@ -63,6 +63,11 @@
 .catalogTitle .eyebrow { font-size: .6875rem; margin-bottom: 5px; }
 .catalogTitle h2 { font-size: 1.4rem; margin-bottom: 0; }
 .count { font-size: .8125rem; color: #5b687d; }
+.timing { margin: 16px 28px 0; padding: 14px 18px; border: 1px solid #dcdcf0; border-radius: 8px; background: #f5f4fc; }
+.timingSummary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
+.timingSummary strong { color: #413b94; font-size: .875rem; }
+.timingSummary output { min-width: 10ch; color: #393287; font-size: 1.25rem; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; }
+.timing p { margin: 5px 0 0; color: #555575; font-size: .875rem; line-height: 1.5; }
 .toolbar { display: grid; grid-template-columns: 1fr 240px; gap: 20px; padding: 20px 28px 24px; }
 .tableScroll { max-width: 100%; overflow-x: auto; }
 .tableScroll table { border-collapse: collapse; width: 100%; font-size: .875rem; text-align: left; }
@@ -87,4 +92,4 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip { position: absolute; left: 16px; top: -100px; z-index: 20; padding: 12px; background: white; }
 .skip:focus { top: 16px; }
-@media (max-width: 680px) { .header { padding: 18px 20px; } .headerNote { display: none; } .main { padding: 28px 18px 40px; } .introHero { padding-top: 20px; } .cards, .protocol { grid-template-columns: 1fr; gap: 18px; } .cards { margin-bottom: 40px; } .settings, .strategyCard { padding: 22px; } .settings button { width: 100%; } .protocol { gap: 12px; } .footer { flex-direction: column; padding: 20px; } .tabs { gap: 24px; } .tabs span { display: block; margin-left: 0; } .runbar { align-items: flex-start; flex-direction: column; } .toolbar { grid-template-columns: 1fr; gap: 14px; padding: 20px; } .catalogTitle { padding: 20px 20px 0; flex-wrap: wrap; } .tableScroll th, .tableScroll td { padding: 14px 18px; } .pagination { padding: 16px 20px; flex-wrap: wrap; } .catalogNote { padding: 12px 20px; } .honesty { padding: 20px; } .topline { margin-bottom: 28px; } }
+@media (max-width: 680px) { .header { padding: 18px 20px; } .headerNote { display: none; } .main { padding: 28px 18px 40px; } .introHero { padding-top: 20px; } .cards, .protocol { grid-template-columns: 1fr; gap: 18px; } .cards { margin-bottom: 40px; } .settings, .strategyCard { padding: 22px; } .settings button { width: 100%; } .protocol { gap: 12px; } .footer { flex-direction: column; padding: 20px; } .tabs { gap: 24px; } .tabs span { display: block; margin-left: 0; } .runbar { align-items: flex-start; flex-direction: column; } .timing { margin: 16px 20px 0; padding: 14px; } .toolbar { grid-template-columns: 1fr; gap: 14px; padding: 20px; } .catalogTitle { padding: 20px 20px 0; flex-wrap: wrap; } .tableScroll th, .tableScroll td { padding: 14px 18px; } .pagination { padding: 16px 20px; flex-wrap: wrap; } .catalogNote { padding: 12px 20px; } .honesty { padding: 20px; } .topline { margin-bottom: 28px; } }

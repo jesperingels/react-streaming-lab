@@ -55,13 +55,15 @@ Unit tests cover delay normalization, search, category combinations, numeric/tex
 
 See `VERIFICATION.md` for checks and observations from this delivery.
 
-## Browser console metric
+## Catalog readiness metric
+
+Both routes show a **Catalog ready** panel above the table controls. It displays the measured time in milliseconds, “Measuring…” while waiting, and “Unavailable” when data loading fails. A buffered `PerformanceObserver` reads the existing measurement, so the UI and console use the same value. Only this small panel updates after the measurement is recorded; rendering the number does not extend the recorded duration or rerender the table.
 
 On each full page load, both strategies log one `[React Streaming Lab] catalog ready` message after the successful catalog has committed and its client effect runs. The object contains `strategy`, `productCount` and `durationMs`.
 
 This uses the browser Performance API: a `catalog-ready` mark and a `navigation-to-catalog-ready` measure from timestamp zero (the current document's time origin) to that mark. It includes navigation, network, JavaScript, hydration and React scheduling. It is not the isolated API duration, LCP, or a paint measurement. Streamed rows can be visible before hydration and before this metric is recorded. No server and browser clocks are mixed. See [Performance.measure](https://developer.mozilla.org/en-US/docs/Web/API/Performance/measure) and [React effect timing](https://react.dev/reference/react/useEffect).
 
-Search, filtering, sorting and pagination do not log again; failures do not produce a success metric. A full reload starts a new document and records a fresh measurement. The guard also prevents duplicate logging during development Strict Mode effect replays. The instrumentation adds no state updates, timers or requests. Use full document navigations as provided by the demo; a history/BFCache restore reuses the original document's measurement.
+Search, filtering, sorting and pagination do not log again; failures do not produce a success metric. A full reload starts a new document and records a fresh measurement. The guard also prevents duplicate logging during development Strict Mode effect replays. Recording the measurement adds no state updates, timers or requests. Displaying it adds one isolated panel update after the entry is recorded. Use full document navigations as provided by the demo; a history/BFCache restore reuses the original document's measurement.
 
 Open DevTools Console (enable Info messages) and reload either route. You can also inspect the full-precision entry in the Performance panel's User Timing track or with:
 
