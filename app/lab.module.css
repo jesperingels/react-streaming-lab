@@ -93,3 +93,32 @@
 .skip { position: absolute; left: 16px; top: -100px; z-index: 20; padding: 12px; background: white; }
 .skip:focus { top: 16px; }
 @media (max-width: 680px) { .header { padding: 18px 20px; } .headerNote { display: none; } .main { padding: 28px 18px 40px; } .introHero { padding-top: 20px; } .cards, .protocol { grid-template-columns: 1fr; gap: 18px; } .cards { margin-bottom: 40px; } .settings, .strategyCard { padding: 22px; } .settings button { width: 100%; } .protocol { gap: 12px; } .footer { flex-direction: column; padding: 20px; } .tabs { gap: 24px; } .tabs span { display: block; margin-left: 0; } .runbar { align-items: flex-start; flex-direction: column; } .timing { margin: 16px 20px 0; padding: 14px; } .toolbar { grid-template-columns: 1fr; gap: 14px; padding: 20px; } .catalogTitle { padding: 20px 20px 0; flex-wrap: wrap; } .tableScroll th, .tableScroll td { padding: 14px 18px; } .pagination { padding: 16px 20px; flex-wrap: wrap; } .catalogNote { padding: 12px 20px; } .honesty { padding: 20px; } .topline { margin-bottom: 28px; } }
+
+.viewSwitch { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 16px; font-size: .875rem; }
+.viewSwitch > span { color: #526178; }
+.viewSwitch a { padding: 5px 12px; border: 1px solid #d5dce7; border-radius: 6px; text-decoration: none; background: white; }
+.viewSwitch a[aria-current="page"] { background: #eae8fa; border-color: #9c97ce; color: #3e378e; font-weight: 700; }
+.modeNote { color: #526178; font-size: .875rem; max-width: 850px; }
+.fetchTiming { padding: 16px 20px; margin-bottom: 24px; border: 1px solid #cadfdb; border-radius: 10px; background: #edf6f4; }
+.fetchTiming .timingSummary output { font-size: 1rem; text-align: left; color: #235a53; }
+.fetchTiming .timingSummary strong { color: #235a53; }
+.fetchTiming p { color: #395c58; font-size: .875rem; margin: 6px 0 0; }
+.insights { margin-top: 24px; padding: 26px; border: 1px solid #dce3ed; border-radius: 12px; background: white; }
+.insightsHeading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.insightsHeading .eyebrow { margin-bottom: 5px; }
+.insightsHeading p, .insightsNote { color: #526178; font-size: .875rem; }
+.insightControls { display: flex; flex-wrap: wrap; gap: 16px; margin: 20px 0; }
+.insightControls > div { flex: 1; min-width: 180px; }
+.insightStats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 24px 0; }
+.insightStats > div { padding: 14px; background: #f5f7fb; border: 1px solid #e1e6ef; border-radius: 8px; }
+.insightStats dt { color: #526178; font-size: .875rem; }
+.insightStats dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.chartGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 22px; }
+.chartGrid figure { margin: 0; min-width: 0; padding: 16px 8px; border: 1px solid #e0e5ee; border-radius: 8px; }
+.chartGrid figcaption { padding-left: 8px; font-size: .875rem; font-weight: 650; }
+.chartCanvas { width: 100%; height: 260px; min-width: 0; }
+.chartData { margin-top: 18px; font-size: .875rem; }
+.chartData summary { cursor: pointer; color: #3935a6; padding: 8px 0; }
+.chartData caption { text-align: left; font-weight: 650; padding: 10px; }
+.insightsNote { margin: 18px 0 0; }
+@media (max-width:680px) { .insights { padding: 20px; } .chartGrid { grid-template-columns: 1fr; } .insightStats { grid-template-columns: 1fr; } .fetchTiming .timingSummary { flex-direction: column; } .insightStats dd { font-size: 1.25rem; } }
