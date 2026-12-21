@@ -11,8 +11,11 @@ describe('delay validation', function () {
     for (const [value, expected] of [['-1',0],['0',0],['1500',1500],['5000',5000],['5001',5000]] as const) assert.equal(parseDelay(value), expected);
   });
   it('only enables fixtures explicitly and shares settings', function () {
-    assert.deepEqual(parseOptions({source:'unknown'}), {delay:1500,source:'dummyjson'});
+    assert.deepEqual(parseOptions({source:'unknown'}), {delay:1500,source:'dummyjson',view:'catalog'});
     assert.equal(queryString(parseOptions({delay:'2500',source:'fixture'})), 'delay=2500&source=fixture');
+    assert.equal(queryString(parseOptions({delay:'2500',source:'fixture',view:'dashboard'})), 'delay=2500&source=fixture&view=dashboard');
+    for (const view of [undefined, 'unknown', ['dashboard','catalog']]) assert.equal(parseOptions({view}).view,'catalog');
+    assert.equal(parseOptions({view:'dashboard'}).view,'dashboard');
   });
 });
 describe('catalog behavior', function () {

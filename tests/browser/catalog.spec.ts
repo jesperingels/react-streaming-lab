@@ -26,6 +26,16 @@ for (const route of ['/use-effect','/streaming']) {
     expect(measure.duration).toBeGreaterThanOrEqual(1500);
     expect(measure.detail).toEqual({strategy:route.slice(1),productCount:3});
     expect(measure.markCount).toBe(1);
+    const fetchStart = page.getByRole('status', {name:'Fetch start'});
+    if (route === '/use-effect') {
+      const start = await page.evaluate(() => performance.getEntriesByName('navigation-to-fetch-start','measure')[0].duration);
+      await expect(fetchStart).toHaveText(`${start.toFixed(1)} ms after navigation`);
+      expect(start).toBeLessThan(measure.duration);
+    } else {
+      await expect(fetchStart).toHaveText(/\d+\.\d ms after server load entry/);
+      await expect(page.getByRole('complementary', {name:'Fetch start measurement'})).toContainText('different clock origin');
+    }
+
     const timingText = `${measure.duration.toFixed(1)} ms`;
     await expect(timing).toHaveText(timingText);
     await page.getByLabel('Search products').fill('AMBER');
@@ -84,4 +94,51 @@ test('settings, full strategy navigation and fixture pagination', async function
   await page.getByRole('link',{name:'useEffect Client fetch'}).click();
   await expect(page).toHaveURL(/use-effect\?delay=0&source=fixture/);
   await expect(page.getByRole('rowheader')).toHaveCount(8);
+});
+
+for (const route of ['/use-effect','/streaming']) {
+  test(`${route}: optional dashboard charts, local insights and preserved settings`, async function ({page,request}) {
+    await request.get('http://127.0.0.1:3199/control?mode=success');
+    const errors: string[]=[]; page.on('pageerror',(error) => errors.push(error.message));
+    await page.goto(`${route}?delay=1500&view=dashboard`,{waitUntil:'commit'});
+    await expect(page.getByRole('status').filter({hasText:'Loading catalog'})).toBeVisible();
+    const insights = page.getByRole('region',{name:'Catalog insights'});
+    await expect(insights.getByRole('figure',{name:'Category distribution chart'}).locator('svg')).toBeVisible();
+    await expect(insights.getByRole('figure',{name:'Price and stock chart'}).locator('svg')).toBeVisible();
+    await expect(page.getByRole('status',{name:'Fetch start'})).toContainText(route === '/streaming' ? 'server load entry' : 'after navigation');
+    await page.getByLabel('Insights category',{exact:true}).selectOption('Home');
+    await page.getByLabel('Category chart metric',{exact:true}).selectOption('stock');
+    await expect(insights.getByText('Stock by category',{exact:true})).toBeVisible();
+    await insights.getByText('View chart data as a table',{exact:true}).click();
+    await expect(insights.getByRole('table',{name:'Chart data'}).getByRole('rowheader')).toHaveText(['Mock blue cup']);
+    // Insight filters have no effect on the shared catalog and issue no new requests.
+    await expect(page.getByRole('table',{name:'Products. Select a column heading to change sorting.'}).getByRole('rowheader')).toHaveCount(3);
+    expect(await (await request.get('http://127.0.0.1:3199/count')).text()).toBe('1');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    expect(errors).toEqual([]);
+    await page.getByRole('link',{name:route === '/streaming' ? 'useEffect Client fetch' : 'Suspense Server streaming'}).click();
+    await expect(page).toHaveURL(/delay=1500&source=dummyjson&view=dashboard/);
+    await expect(page.getByRole('heading',{name:'Catalog insights',exact:true})).toBeVisible();
+    await page.getByRole('navigation',{name:'Interface mode'}).getByRole('link',{name:'Light catalog',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Catalog insights',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('rowheader')).toHaveCount(3);
+  });
+  test(`${route}: dashboard errors do not display fabricated insights`, async function ({page,request}) {
+    await request.get('http://127.0.0.1:3199/control?mode=error');
+    await page.goto(`${route}?delay=0&view=dashboard`);
+    await expect(page.getByRole('alert').filter({hasText:'We couldn’t load the catalog'})).toBeVisible();
+    await expect(page.getByRole('status',{name:'Time to catalog ready'})).toHaveText('Unavailable');
+    await expect(page.getByText('Insights are unavailable because the catalog request failed.')).toBeVisible();
+    await expect(page.getByRole('figure')).toHaveCount(0);
+    await request.get('http://127.0.0.1:3199/control?mode=success');
+  });
+}
+
+test('dashboard selection from the setup page', async function ({page}) {
+  await page.goto('/?delay=0&source=fixture');
+  await page.getByLabel('Interface',{exact:true}).selectOption('dashboard');
+  await page.getByRole('button',{name:'Apply settings'}).click();
+  await page.getByRole('link',{name:/Open streaming demo/}).click();
+  await expect(page).toHaveURL(/view=dashboard/);
+  await expect(page.getByRole('figure',{name:'Category distribution chart'}).locator('svg')).toBeVisible();
 });

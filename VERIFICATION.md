@@ -41,3 +41,13 @@ Public browser inspection confirmed both routes successfully displaying DummyJSO
 ## Limits
 
 Free API and hosting availability/quotas are not guaranteed. The per-instance eight-request bound is not a distributed limiter. No real-device Safari test or multi-run Lighthouse performance comparison has been conducted. No license was added without the owner's choice.
+
+## Optional dashboard and fetch-start revision
+
+- Added `view=dashboard` on both routes, with the same two Recharts charts, local insights filters, inventory summaries and accessible chart-data table. Light mode remains the default.
+- Recharts 3.11.3 and react-is 19.3.1 were checked against the live registry for React compatibility and pinned exactly. The updated application dependency audit reports zero known vulnerabilities.
+- Lint, typecheck, unit tests (6) and production build passed. All 28 desktop/mobile browser checks passed, including targeted rechecks after correcting preload-resource accounting and the common loading-state assertion.
+- Network checks verify that the chart vendor chunk is absent in light mode and identical in both dashboard routes. Cold isolated local browser contexts received 476341 decoded JavaScript bytes for light mode, 922621 for useEffect dashboard, and 922773 for streaming dashboard. These are uncompressed resource sizes from this production build, not transferred compressed bytes, parse times or a speed comparison; small wrapper differences remain.
+- Dashboard charts reuse the existing response. Filters send no further requests. JavaScript-disabled dashboard checks observed zero upstream requests for useEffect and one for server streaming, with the server fetch-start value present in the initial document.
+- Fetch-start clocks are explicitly labelled: browser navigation to browser app-API fetch, versus server loader entry to upstream fetch/fixture wait. They are not aligned clocks and must not be subtracted. Server timing excludes routing, pre-loader cold-start/module initialization and browser network time. Catalog readiness remains a common browser measurement including hydration.
+- Separate HTTP probes continue to check fallback-before-row streaming. The dashboard adds no deliberate startup timer or busy loop and does not guarantee a larger measured advantage.

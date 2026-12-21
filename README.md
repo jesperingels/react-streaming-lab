@@ -25,6 +25,29 @@ Open http://localhost:3000. For a production comparison use `npm run build` then
 
 Both routes use `loadProducts()` and the identical `Catalog` component. Both load at most 20 products and then search, filter, sort and paginate locally (eight products per page). The effect route adds a browser-to-app round trip. Streaming changes when work begins and how content is delivered; it does not speed up the upstream API itself.
 
+## Optional dashboard
+
+Select **Dashboard with charts** on the setup page or **Dashboard** on either demo route. The URL adds `view=dashboard`; links, strategy changes and full reloads preserve source, delay and view. Missing, invalid or repeated view values select the light catalog.
+
+The dashboard adds two real Recharts charts (category distribution and price versus stock), inventory summaries, local insight-category filtering, a product-count/stock selector and a readable chart-data table. It uses the same bounded catalog response, not additional data requests. Chart animations are disabled. The same `DashboardCatalog` and Recharts components are used by both strategies. The dashboard client entry is loaded on demand, with an eager chart-library dependency inside that entry. A client-side code split keeps the chart vendor chunk out of the light mode; tests verify its actual network delivery in both modes. The effect variant cannot mount until its actual dashboard client entry and dependencies are available; the streaming page starts its shared server load before returning Suspense. This is normal module loading, not an inserted timer, busy loop or mock mount delay. The light catalog retains its own small client entry.
+
+Recharts and its React-compatible `react-is` peer use exact versions. Their browser cost is part of this explicitly optional functionality. Cold JavaScript caches, device CPU, connection quality and server conditions affect the outcome. A warm fast laptop may still show little difference. Use identical throttling and alternate strategy order; no speedup is guaranteed. Insight filtering and catalog filtering are intentionally independent.
+
+## Fetch start measurements
+
+Both views display a separate **Fetch start** panel before the catalog:
+
+- **useEffect — browser clock:** `navigation-to-fetch-start` measures from document time origin to a `catalog-fetch-start` mark immediately before `fetch('/api/products…')`. It describes the first browser-to-app request attempt, not the later upstream fetch. The panel subscribes with a buffered PerformanceObserver and the console also logs this entry. JavaScript-disabled pages remain at “Waiting for browser mount…”.
+- **Streaming — server clock:** the request loader records a local monotonic timestamp when its function is entered. The shared data loader calls a synchronous observer immediately before the upstream fetch (or the explicit fixture wait). The elapsed duration is serialized into the shell without awaiting the data. A busy request rejected before loading shows “Not started”. This clock excludes routing, module initialization, server cold-start work before load entry, CDN and client network time.
+
+**These origins are different. Do not subtract these two displayed values to calculate a speedup or plot them on an aligned timeline.** No server/browser timestamps are mixed. The common browser `Catalog ready` metric below remains suitable for comparisons under the documented conditions, while still including hydration and effect scheduling rather than measuring first paint or isolated API duration. In fixture mode the server event marks simulated data loading, not a fictional outbound HTTP fetch.
+
+The HTTP streaming probe still verifies shell-before-row delivery independently of hydration, including in dashboard mode:
+
+```sh
+npm run verify:stream -- 'http://localhost:3000/streaming?delay=1500&source=fixture&view=dashboard'
+```
+
 ## Data, limits and failure handling
 
 [DummyJSON documentation](https://dummyjson.com/docs) documents delay from 0 to 5000 ms. The bounded endpoint is `https://dummyjson.com/products?limit=20&select=title,category,price,stock&delay=1500`. It was checked with an actual HTTP request before implementation (200, 1.679 seconds including network with 1500 ms simulated latency). That is endpoint validation, not a performance comparison.
