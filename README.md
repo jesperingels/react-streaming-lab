@@ -35,7 +35,7 @@ Recharts and its React-compatible `react-is` peer use exact versions. Their brow
 
 ## Fetch start measurements
 
-Both views display a separate **Fetch start** panel before the catalog:
+Both views display a separate **Fetch initiation** panel before the catalog. This is a start timestamp, not a load duration: a value such as 0.4 ms means the server began loading almost immediately. The configured data wait happens afterwards. The **Catalog ready · total elapsed time** panel includes that wait.
 
 - **useEffect — browser clock:** `navigation-to-fetch-start` measures from document time origin to a `catalog-fetch-start` mark immediately before `fetch('/api/products…')`. It describes the first browser-to-app request attempt, not the later upstream fetch. The panel subscribes with a buffered PerformanceObserver and the console also logs this entry. JavaScript-disabled pages remain at “Waiting for browser mount…”.
 - **Streaming — server clock:** the request loader records a local monotonic timestamp when its function is entered. The shared data loader calls a synchronous observer immediately before the upstream fetch (or the explicit fixture wait). The elapsed duration is serialized into the shell without awaiting the data. A busy request rejected before loading shows “Not started”. This clock excludes routing, module initialization, server cold-start work before load entry, CDN and client network time.

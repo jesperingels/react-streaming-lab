@@ -20,9 +20,9 @@ export function CatalogTiming({ failed }: { failed: boolean }) {
 
   return <aside className={styles.timing} aria-label="Catalog readiness measurement">
     <div className={styles.timingSummary}>
-      <strong>Catalog ready</strong>
+      <strong>Catalog ready · total elapsed time</strong>
       <output aria-label="Time to catalog ready">{failed ? "Unavailable" : duration === null ? "Measuring…" : `${duration.toFixed(1)} ms`}</output>
     </div>
-    <p>From navigation start to the hydrated catalog. Includes network, JavaScript and React processing; not API-only time or LCP.</p>
+    <p>From navigation start to the hydrated catalog, including the simulated data wait, network, JavaScript and React processing. This is not API-only time or LCP.</p>
   </aside>;
 }

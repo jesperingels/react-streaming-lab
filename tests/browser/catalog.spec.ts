@@ -142,3 +142,18 @@ test('dashboard selection from the setup page', async function ({page}) {
   await expect(page).toHaveURL(/view=dashboard/);
   await expect(page.getByRole('figure',{name:'Category distribution chart'}).locator('svg')).toBeVisible();
 });
+
+test('2500ms streaming delay is included in total readiness, not fetch initiation', async function ({page}) {
+  await page.goto('/streaming?delay=2500&source=fixture&view=dashboard',{waitUntil:'commit'});
+  const initiation = page.getByRole('complementary',{name:'Fetch start measurement'});
+  await expect(initiation).toContainText('This is the start time, not the load duration.');
+  await expect(initiation).toContainText('2500 ms simulated data wait happens after this event.');
+  await expect(page.getByRole('status',{name:'Fetch start'})).toHaveText(/ms after server load entry/);
+  await expect(page.getByRole('status',{name:'Time to catalog ready'})).toHaveText('Measuring…');
+  const total = page.getByRole('complementary',{name:'Catalog readiness measurement'});
+  await expect(total).toContainText('Catalog ready · total elapsed time');
+  await expect(total.getByRole('status',{name:'Time to catalog ready'})).toContainText('ms');
+  const entry = await page.evaluate(() => performance.getEntriesByName('navigation-to-catalog-ready','measure')[0].duration);
+  expect(entry).toBeGreaterThanOrEqual(2500);
+  await expect(total.getByRole('status',{name:'Time to catalog ready'})).toHaveText(`${entry.toFixed(1)} ms`);
+});
